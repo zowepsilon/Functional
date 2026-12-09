@@ -4,6 +4,8 @@
 #include <Geode/ui/Notification.hpp>
 #include <Geode/utils/web.hpp>
 
+#include <alphalaneous.editortab_api/API.hpp>
+
 using namespace geode;
 using namespace cocos2d;
 using geode::cocos::CCArrayExt;
@@ -58,7 +60,7 @@ public:
 		return node;
 	}
 
-	bool init() {
+	bool init() override {
         if (!Popup::init(440, 180)) return false;
 
         m_noElasticity = true;
@@ -545,7 +547,7 @@ public:
 
                 if (m_abs_rotation) {
                     obj_single->addObject(obj);
-                    ui->rotateObjects(obj_single, rotation, obj->getRealPosition());
+                    ui->rotateObjects(obj_single, rotation, obj->getRealPosition(), false);
                     obj_single->removeLastObject(false);
                 }
 
@@ -562,7 +564,7 @@ public:
                 }
             }
             
-            if (!m_abs_rotation) ui->rotateObjects(current, rotation, current_center);
+            if (!m_abs_rotation) ui->rotateObjects(current, rotation, current_center, false);
 
 			objs->addObjectsFromArray(current);
 		}
@@ -631,7 +633,7 @@ public:
         m_detail_value = c.detail_value;
     }
 
-    void onClose(CCObject* sender) {
+    void onClose(CCObject* sender) override {
         (void)Mod::get()->saveData();
         bool locked = Mod::get()->getSavedValue<bool>("keepConfigOnClose", false);
         if (locked) {
@@ -655,13 +657,15 @@ class $modify(FuncToolEditorUI, EditorUI) {
 		}
 	}
 
-	void createMoveMenu() {
-		EditorUI::createMoveMenu();
-		auto* btn = this->getSpriteButton("FuncToolButton.png"_spr, menu_selector(FuncToolEditorUI::on_function_tool), nullptr, 1.f, 0, ccp(0, -2));
-		m_editButtonBar->m_buttonArray->addObject(btn);
-		auto rows = GameManager::sharedState()->getIntGameVariable("0049");
-		auto cols = GameManager::sharedState()->getIntGameVariable("0050");
-		// TODO: replace with reloadItemsInNormalSize
-		m_editButtonBar->reloadItems(rows, cols);
+	bool init(LevelEditorLayer* layer) {
+		if (!EditorUI::init(layer)) return false;
+
+		auto btn = alpha::editor_tabs::createEditButton(CCSprite::createWithSpriteFrameName("FuncToolButton.png"_spr), 5, [this](auto*) {
+			this->on_function_tool(nullptr);
+		});
+
+		alpha::editor_tabs::getMode(alpha::editor_tabs::Edit)->getTab("edit")->getNode()->addItem(btn);
+
+		return true;
 	}
 };

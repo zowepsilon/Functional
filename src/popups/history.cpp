@@ -19,7 +19,7 @@ public:
         return ret;
     }
 
-    bool init() {
+    bool init() override {
         if (!Popup::init(440, 280)) return false;
 
         m_noElasticity = true;
@@ -37,6 +37,8 @@ public:
         // inspired by https://github.com/hiimjustin000/SearchHistory/blob/v1.1.0/src/SearchHistoryPopup.cpp
         m_scrollLayer = ScrollLayer::create({ 400.0f, 190.0f });
         m_scrollLayer->setPosition(20.0f, 50.0f);
+        m_scrollLayer->setAnchorPoint({0.0f, 0.0f});
+
         m_scrollLayer->m_contentLayer->setLayout(
             ColumnLayout::create()
                 ->setAxisReverse(true)

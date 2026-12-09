@@ -15,7 +15,7 @@ public:
         return node;
     }
 
-    bool init() {
+    bool init() override {
         if (!Popup::init(220, 180)) return false;
 
         m_noElasticity = true;
